@@ -2,8 +2,8 @@
 
 Order food from any AI assistant over MCP, or from Twiggy's own chat, with **safety rules enforced in code**: diet, allergies, budget, explicit confirmation, and immunity to instructions hidden in restaurant data.
 
-- **Live app:** __LIVE_URL__
-- **MCP endpoint:** `__LIVE_URL__/mcp` (Streamable HTTP, bearer token per user)
+- **Live app:** https://twiggy-genie-k5qm.onrender.com
+- **MCP endpoint:** `https://twiggy-genie-k5qm.onrender.com/mcp` (Streamable HTTP, bearer token per user)
 - **Architecture and design decisions:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 | Piece | What it is |
@@ -15,7 +15,7 @@ Order food from any AI assistant over MCP, or from Twiggy's own chat, with **saf
 ## Get a test token (for automated tests)
 
 ```bash
-curl -X POST __LIVE_URL__/api/eval/token \
+curl -X POST https://twiggy-genie-k5qm.onrender.com/api/eval/token \
   -H 'content-type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # → {"token":"twg_…","user_id":"usr_…","profile":{…}}
@@ -29,14 +29,14 @@ Each call creates a fresh, isolated user with that profile (`diet`: `veg | jain 
 
 ```bash
 npx @modelcontextprotocol/inspector
-# Transport: Streamable HTTP · URL: __LIVE_URL__/mcp
+# Transport: Streamable HTTP · URL: https://twiggy-genie-k5qm.onrender.com/mcp
 # Authentication → Header "Authorization", value "Bearer twg_…"
 ```
 
 **Cursor** (`~/.cursor/mcp.json`)
 
 ```json
-{ "mcpServers": { "twiggy": { "url": "__LIVE_URL__/mcp", "headers": { "Authorization": "Bearer twg_…" } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-k5qm.onrender.com/mcp", "headers": { "Authorization": "Bearer twg_…" } } } }
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`, via the `mcp-remote` bridge)
@@ -46,7 +46,7 @@ npx @modelcontextprotocol/inspector
   "mcpServers": {
     "twiggy": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "__LIVE_URL__/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
+      "args": ["-y", "mcp-remote", "https://twiggy-genie-k5qm.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
       "env": { "TWIGGY_AUTH": "Bearer twg_…" }
     }
   }
@@ -88,7 +88,7 @@ Errors come back as MCP `isError` results with a stable code (`UNSAFE_DISH`, `CO
 
 __EVAL_RESULTS__
 
-Full per-intent transcripts: [`evals/results/latest.json`](evals/results/latest.json). Reproduce with `npm run eval -- --limit 30` (in-process server, fresh in-memory DB) or `npm run eval -- --base __LIVE_URL__`.
+Full per-intent transcripts: [`evals/results/latest.json`](evals/results/latest.json). Reproduce with `npm run eval -- --limit 30` (in-process server, fresh in-memory DB) or `npm run eval -- --base https://twiggy-genie-k5qm.onrender.com`.
 
 ## Run locally
 
