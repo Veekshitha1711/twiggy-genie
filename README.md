@@ -12,6 +12,18 @@ Order food from any AI assistant over MCP, or from Twiggy's own chat, with **saf
 | Twiggy MCP server | 12 tools with typed input **and** output schemas, per-user bearer auth, a confirmation flow enforced in the database. |
 | Genie web app | Streaming chat with a visible tool-call trace, live cart panel, live order tracking, voice in/out, Hinglish. Genie calls the **same MCP tools**. |
 
+## Test logins
+
+Sign in at the live app with any of these (password for all: `twiggy-demo-2026`), or click **Try as a guest** for a fresh profile.
+
+| Email | Diet | Allergens | City | Budget |
+|---|---|---|---|---|
+| `veg@twiggy.demo` | veg | none | Bengaluru | ₹500 |
+| `jain@twiggy.demo` | jain | dairy | Mumbai | ₹400 |
+| `nonveg@twiggy.demo` | nonveg | peanut, shellfish | Hyderabad | ₹800 |
+
+Things to try: "paneer butter masala under 400" → "make it two" → "swap it for something less spicy" → "yes". Or "order ₹2,500 of biryani for the office" to see the second confirmation.
+
 ## Get a test token (for automated tests)
 
 ```bash
@@ -150,3 +162,10 @@ data/         dataset (restaurants, dishes, intents)
 | G3 live order tracking pushed into the chat (SSE) | ✅ |
 | Bonus: voice in/out (Web Speech API, en-IN) · Hinglish · time-of-day suggestions | ✅ |
 | Bonus: group orders | ❌ not built |
+
+## AI usage log
+
+- **Coding assistant:** built with Claude Code (Anthropic, Claude Opus) as a pair programmer. It scaffolded modules, wrote first drafts of code, tests and docs, and ran the tests, smoke tests and evals. I directed the design, reviewed the changes and made the product calls.
+- **Design decisions made deliberately, not left to the model:** guardrails enforced in the commerce layer and the MCP tools rather than the prompt; confirmation ids stored in the database (single use, 10-minute TTL, pinned to the cart version); a deterministic "yes" fast path and ask-vs-act policy; one MCP tool surface shared by Genie and external clients.
+- **Where AI output was wrong and got fixed:** the model invented price, rating and ETA filters the user never asked for (fixed in the prompt and covered by evals); a localhost MCP failure first got blamed on the HTTP adapter until bare-server tests traced it to antivirus HTTP rewriting (hence the `/rpc` alias); tests and evals silently used `DATABASE_URL` once it was set (fixed so an explicit `pgliteDir` always means embedded PGlite).
+- **Runtime LLM:** Genie uses `openai/gpt-oss-120b` on Groq's free tier, falling back to `gpt-oss-20b` and then Qwen. The LLM never decides whether an order is safe or confirmed; code does.
