@@ -60,7 +60,8 @@ async function createPgliteDb(dir: string): Promise<Db> {
 let instance: Db | undefined;
 
 export async function initDb(opts: { url?: string; pgliteDir?: string } = {}): Promise<Db> {
-  const url = opts.url ?? config.databaseUrl;
+  // An explicit pgliteDir (tests, evals) always means embedded PGlite, even if DATABASE_URL is set.
+  const url = opts.url ?? (opts.pgliteDir ? "" : config.databaseUrl);
   instance = url ? await createPgDb(url) : await createPgliteDb(opts.pgliteDir ?? config.pgliteDir);
   const here = dirname(fileURLToPath(import.meta.url));
   await instance.exec(readFileSync(join(here, "schema.sql"), "utf8"));
